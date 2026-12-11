@@ -32,7 +32,7 @@ export const coreLogger = winston.createLogger({
     format,
     transports: [
         new winston.transports.File({
-            filename: path.join(dir, "ai_core_runtime.log"),
+            filename: path.join(dir, `core_runtime_${getTimestampStr()}.log`),
         }),
     ],
 });
