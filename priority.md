@@ -11,7 +11,7 @@
 - [x] **중복 URL:** `/api/bookmarks/ingest`에서 중복 확인과 저장을 `try` 밖으로 분리했다. `errorHandler`가 unique 위반(11000)을 `409 Conflict`로 변환하며, `/api/bookmarks`와 `/ingest`에서 확인했다.
 - [ ] **복구 라우트 중복:** `PUT /api/bookmarks/recover/:isolatedId`에서 중복 URL 409와 격리 항목 유지를 확인한다.
 - [x] **검색 오류 로깅:** `searchService.ts`의 `.catch(() => [])`가 Atlas 오류를 숨기므로 로그를 남기도록 수정한다. 인덱스 검증 전에 먼저 적용한다.
-- [ ] **검증기:** `robot`, `cloudflare`, `자바스크립트` 등 단순 키워드 일치로 정상 글이 차단되지 않게 조건을 좁힌다.
+- [x] **검증기:** `robot`, `cloudflare`, `자바스크립트` 등 단순 키워드 일치로 정상 글이 차단되지 않게 조건을 좁힌다.
 - [ ] **큐 상태 전이:** `PENDING` 문서를 원자적으로 `PROCESSING`으로 선점한 뒤 임베딩을 호출한다. 서버가 한 대이므로 기동 시 남은 `PROCESSING`은 모두 복구한다.
 - [ ] **SSRF:** 공개 배포 전에 localhost·사설망·루프백·링크 로컬 주소를 차단하고 리다이렉트 후 최종 URL과 DNS 결과를 재검증한다.
 - [ ] **저장 동작 통일:** `POST /api/bookmarks`도 검증된 본문(`valid.value`)을 저장하게 한다.
