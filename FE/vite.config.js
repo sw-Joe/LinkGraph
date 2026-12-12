@@ -14,6 +14,7 @@ export default defineConfig({
     port: 5173,
     host: false,
     strictPort: true,
+    proxy: { "/api": "http://127.0.0.1:8080" },
   },
   // Rolldown 과도기 옵션 경고 제거
   optimizeDeps: {
