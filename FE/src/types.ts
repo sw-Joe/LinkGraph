@@ -15,7 +15,7 @@ export interface BookmarkNode {
 export interface GraphNode {
     id: string;
     title: string;
-    group: 'folder' | 'bookmark';
+    group: "folder" | "bookmark";
     url?: string;
     val: number; // Size
     x?: number;

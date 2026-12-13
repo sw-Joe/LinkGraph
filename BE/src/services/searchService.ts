@@ -28,7 +28,7 @@ function keywordSearch(query: string) {
     return Bookmark.aggregate([
         {
             $search: {
-                index: "text_index",
+                index: "test_index",
                 text: { query, path: ["title", "content"] },
             },
         },

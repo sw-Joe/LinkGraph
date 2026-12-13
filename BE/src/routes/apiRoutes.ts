@@ -11,12 +11,17 @@ export const api = Router();
 
 /**
  * @route GET /api/bookmarks
- * @description 북마크 목록 조회 (최신순, 최대 500건)
+ * @description 북마크 목록 조회 (최신순, 최대 500건, 임베딩 제외)
  * @query 없음
  * @response 200 최신순 북마크 배열 (최대 500건)
  */
 api.get("/bookmarks", async (_q, res) =>
-    res.json(await Bookmark.find().sort({ createdAt: -1 }).limit(500)),
+    res.json(
+        await Bookmark.find()
+            .select("-embedding")
+            .sort({ createdAt: -1 })
+            .limit(500),
+    ),
 );
 
 /**
@@ -60,7 +65,7 @@ api.post("/bookmarks/ingest", async (req, res) => {
     let content: string;
     try {
         const page = await scrape(p.url);
-        title = p.title || page.title;  // 사용자 입력 제목 우선
+        title = p.title || page.title; // 사용자 입력 제목 우선
         const valid = validateContent(title, page.content);
         if (!valid.ok) throw new Error(valid.value); // 격리 사유로 전달
         content = valid.value;
@@ -111,19 +116,24 @@ api.get("/search", async (req, res) => {
  * @note Atlas 검색 인덱스는 사용하지 않으며 저장된 임베딩을 직접 비교
  */
 api.get("/graph", async (req, res) => {
-    const t = Math.min(0.99, Math.max(0, Number(req.query.threshold) || 0.85));
+    const t = Math.min(0.99, Math.max(0, Number(req.query.threshold) || 0.8));
     const docs = await Bookmark.find({ embeddingStatus: "COMPLETED" })
         .select("title url embedding")
         .lean();
-    const edges = cosineEdges(docs.map((d) => d.embedding as number[]), t).map(
-        (e) => ({
-            source: String(docs[e.source]._id),
-            target: String(docs[e.target]._id),
-            value: e.weight,
-        }),
-    );
+    const edges = cosineEdges(
+        docs.map((d) => d.embedding as number[]),
+        t,
+    ).map((e) => ({
+        source: String(docs[e.source]._id),
+        target: String(docs[e.target]._id),
+        value: e.weight,
+    }));
     res.json({
-        nodes: docs.map((d) => ({ id: String(d._id), title: d.title, url: d.url })),
+        nodes: docs.map((d) => ({
+            id: String(d._id),
+            title: d.title,
+            url: d.url,
+        })),
         edges,
     });
 });
@@ -162,7 +172,11 @@ api.put("/bookmarks/:id", async (req, res) => {
     const doc = await Bookmark.findByIdAndUpdate(
         req.params.id,
         {
-            $set: { title: p.title, content: valid.value, embeddingStatus: "PENDING" },
+            $set: {
+                title: p.title,
+                content: valid.value,
+                embeddingStatus: "PENDING",
+            },
             $unset: { embedding: 1 },
         },
         { new: true },

@@ -33,7 +33,7 @@ export function enqueue(id: string) {
             }
         })
         .catch((e) => {
-            coreLogger.error("Queue failure", { error: String(e) })
+            coreLogger.error("Queue failure", { error: String(e) });
         });
     return tail;
 }

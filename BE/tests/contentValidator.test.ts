@@ -11,11 +11,20 @@ const article = pad(
 
 // 정상 글 -> 통과 (오탐 방지)
 test("제목에 자바스크립트", () =>
-    assert.equal(validateContent("자바스크립트 클로저 설명", article).ok, true));
+    assert.equal(
+        validateContent("자바스크립트 클로저 설명", article).ok,
+        true,
+    ));
 test("제목에 Robot", () =>
-    assert.equal(validateContent("Robot Operating System 입문", article).ok, true));
+    assert.equal(
+        validateContent("Robot Operating System 입문", article).ok,
+        true,
+    ));
 test("제목에 Cloudflare", () =>
-    assert.equal(validateContent("Cloudflare Workers guide", article).ok, true));
+    assert.equal(
+        validateContent("Cloudflare Workers guide", article).ok,
+        true,
+    ));
 test("긴 본문에 forbidden/captcha", () => {
     const body =
         article +
@@ -27,7 +36,10 @@ test("긴 본문에 forbidden/captcha", () => {
 // 차단 페이지 -> 필터링
 test("404 페이지", () =>
     assert.equal(
-        validateContent("x", pad("404 Not Found the page you requested does not exist", 200)).value,
+        validateContent(
+            "x",
+            pad("404 Not Found the page you requested does not exist", 200),
+        ).value,
         "ERR_404_NOT_FOUND",
     ));
 test("Cloudflare 차단", () =>
@@ -45,12 +57,18 @@ test("로봇 확인", () =>
     ));
 test("Access Denied", () =>
     assert.equal(
-        validateContent("x", pad("Access Denied. You don't have permission.", 200)).value,
+        validateContent(
+            "x",
+            pad("Access Denied. You don't have permission.", 200),
+        ).value,
         "ERR_ACCESS_DENIED_WAF",
     ));
 test("JS 필요 (영문)", () =>
     assert.equal(
-        validateContent("x", pad("JavaScript is required to view this page.", 200)).value,
+        validateContent(
+            "x",
+            pad("JavaScript is required to view this page.", 200),
+        ).value,
         "ERR_JAVASCRIPT_REQUIRED",
     ));
 test("JS 필요 (한글)", () =>
@@ -63,6 +81,12 @@ test("JS 필요 (한글)", () =>
 test("빈 본문", () =>
     assert.equal(validateContent("x", "  ").value, "ERR_EMPTY_CONTENT"));
 test("150자 미만", () =>
-    assert.match(validateContent("x", "짧은 글입니다").value, /ERR_TOO_SHORT_CONTENT/));
+    assert.match(
+        validateContent("x", "짧은 글입니다").value,
+        /ERR_TOO_SHORT_CONTENT/,
+    ));
 test("특수문자 노이즈", () =>
-    assert.equal(validateContent("x", "{}[]();".repeat(40)).value, "ERR_HIGH_NOISE_RATIO"));
+    assert.equal(
+        validateContent("x", "{}[]();".repeat(40)).value,
+        "ERR_HIGH_NOISE_RATIO",
+    ));
